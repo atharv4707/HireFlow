@@ -4,6 +4,8 @@
     "app": {
       "root": ".",
       "framework": "vite",
+      "buildCommand": "npm run build",
+      "outputDirectory": "dist",
       "rewrites": [
         {
           "source": "/(.*)",
@@ -46,5 +48,5 @@
         "bom1": 1
       }
     }
-  ]
+  }
 }

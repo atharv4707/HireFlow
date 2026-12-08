@@ -60,6 +60,48 @@ npm run dev
 
 Vite proxies `/api` to the backend. `VITE_PUBLIC_ORGANIZATION_SLUG` is a public organization locator, not an authorization credential.
 
+## Deploy to Vercel
+
+The root `vercel.json` defines two services in one Vercel project. `app` builds the Vite frontend into `dist`; `backend` runs the FastAPI application from `backend/app/main.py`. Public requests under `/api/*` go to the backend, and all other paths go to the frontend, whose service rewrite supports React Router routes. The `resume-worker` Celery process is a Vercel daemon and receives no public HTTP traffic. No Vercel service binding is needed: the browser calls the public same-origin `/api/v1` route, while the worker connects directly to the database, Redis, and object storage using environment variables.
+
+Before deploying, enable Vercel Services and provide managed PostgreSQL, Redis, and S3-compatible object storage. Local filesystem resume storage is not persistent on Vercel. Add these project environment variables in Vercel (never commit production secrets):
+
+| Variable | Used by | Value |
+|---|---|---|
+| `VITE_PUBLIC_ORGANIZATION_SLUG` | Frontend build | The public slug for the organization created below |
+| `VITE_API_URL` | Frontend build | `/api/v1` (the same-origin API route) |
+| `DATABASE_URL` | Backend and worker | Production PostgreSQL URL using the `postgresql+psycopg://` scheme |
+| `JWT_SECRET_KEY` | Backend | A unique, randomly generated secret of at least 64 characters |
+| `APP_ENV` | Backend | `production` |
+| `DEBUG` | Backend | `false` |
+| `CORS_ORIGINS` | Backend | Your exact production origin, such as `https://hireflow.example.com` |
+| `REDIS_URL` | Backend and worker | Production Redis URL; use TLS (`rediss://`) when required by the provider |
+| `RESUME_STORAGE_BACKEND` | Backend and worker | `s3` |
+| `RESUME_S3_BUCKET`, `RESUME_S3_REGION` | Backend and worker | Your private object storage bucket and region |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Backend and worker | Credentials scoped to the resume bucket; use an endpoint variable too if your provider requires it |
+
+After the first deployment has its production environment variables, run the migrations once against the production database from a trusted machine with the backend dependencies installed:
+
+```powershell
+Set-Location backend
+$env:DATABASE_URL = "<production PostgreSQL URL>"
+alembic upgrade head
+```
+
+Create the initial organization and admin account in that migrated database. The script prompts for the admin password and refuses to overwrite an existing organization slug or email:
+
+```powershell
+python -m app.scripts.bootstrap_organization `
+  --organization-name "HireFlow" `
+  --public-slug "hireflow-careers" `
+  --admin-name "HireFlow Admin" `
+  --admin-email "admin@example.com"
+```
+
+Set `VITE_PUBLIC_ORGANIZATION_SLUG=hireflow-careers` in Vercel, then redeploy so the value is included in the frontend build. The admin can sign in after the organization bootstrap. Vercel Daemons currently run only for production deployments, so resume parsing will not run in Preview deployments. For the app's 10 MiB resume upload limit, Vercel's 20 MiB request body beta requires `VERCEL_SUPPORT_LARGE_REQUEST_BODY=1` and the Performance 4 GB function setting (Pro/Enterprise); without that opt-in, reduce the app upload limit or use direct-to-object-storage uploads.
+
+This repository can prepare the deployment, but it cannot create the Vercel project, provision external services, set account-level environment variables, or deploy without access to your Vercel account and provider credentials.
+
 ## Tests and checks
 
 ```powershell

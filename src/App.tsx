@@ -10,6 +10,7 @@ import { ResumesPage } from './pages/ResumesPage'
 import { CareersPage, JobApplicationPage } from './pages/CareersPage'
 import { CandidatePortalPage } from './pages/CandidatePortalPage'
 import { SettingsPage } from './pages/SettingsPage'
+import { LandingPage } from './pages/LandingPage'
 import { useRole } from './app/RoleContext'
 import type { ReactNode } from 'react'
 import { LoadingState } from './components/AsyncStates'
@@ -34,10 +35,11 @@ function RoleGuard({ roles, children }: { roles: UserRole[]; children?: ReactNod
   return children ? <>{children}</> : <Outlet />
 }
 
-function HomeRedirect() {
+function HomeRoute() {
   const { role, isLoading } = useRole()
   if (isLoading) return <LoadingState label="Checking your session..." />
-  return <Navigate to={homeForRole(role)} replace />
+  if (role) return <Navigate to={homeForRole(role)} replace />
+  return <LandingPage />
 }
 
 export default function App() {
@@ -80,8 +82,8 @@ export default function App() {
       <Route path="/careers/jobs" element={<CareersPage />} />
       <Route path="/careers/jobs/:jobId" element={<CareersPage detail />} />
       <Route path="/careers/apply/:jobId" element={<JobApplicationPage />} />
-      <Route path="/" element={<HomeRedirect />} />
-      <Route path="*" element={<HomeRedirect />} />
+      <Route path="/" element={<HomeRoute />} />
+      <Route path="*" element={<HomeRoute />} />
     </Routes>
   )
 }

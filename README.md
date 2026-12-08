@@ -13,7 +13,7 @@ HireFlow is a multi-tenant applicant tracking system with a React/Vite frontend 
 - Partial-success batch upload of 2–10 PDF/DOCX resume versions for an existing candidate profile; each file still receives the normal validation and tenant checks.
 - Explainable baseline job-applicant ranking at `GET /api/v1/jobs/{job_id}/matches`, including score, factors, reasons, and filters. This is a deterministic heuristic—not a validated ML model.
 - Interview scheduling, meeting-link storage, feedback, recipient-scoped in-app notifications, and current-count analytics with CSV export.
-- Connected recruiter, candidate, and public careers screens with loading/error states.
+- Public welcome page with product overview, sign-in, candidate sign-up, and careers links; connected recruiter, candidate, and public careers screens with loading/error states.
 
 ## Coverage by project track
 

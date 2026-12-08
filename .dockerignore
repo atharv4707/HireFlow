@@ -1,0 +1,14 @@
+node_modules
+dist
+.git
+.venv
+backend/.venv
+backend/var
+**/*.egg-info
+backend/.pytest_cache
+**/__pycache__
+**/*.py[cod]
+.env
+.env.*
+!.env.example
+!**/.env.example

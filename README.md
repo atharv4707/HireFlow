@@ -98,7 +98,7 @@ python -m app.scripts.bootstrap_organization `
   --admin-email "admin@example.com"
 ```
 
-Set `VITE_PUBLIC_ORGANIZATION_SLUG=hireflow-careers` in Vercel, then redeploy so the value is included in the frontend build. The admin can sign in after the organization bootstrap. Vercel Daemons currently run only for production deployments, so resume parsing will not run in Preview deployments. For the app's 10 MiB resume upload limit, Vercel's 20 MiB request body beta requires `VERCEL_SUPPORT_LARGE_REQUEST_BODY=1` and the Performance 4 GB function setting (Pro/Enterprise); without that opt-in, reduce the app upload limit or use direct-to-object-storage uploads.
+The frontend defaults to `VITE_PUBLIC_ORGANIZATION_SLUG=hireflow-careers`, matching the bootstrap command above. Set the variable in Vercel only if you use a different organization, then redeploy so the override is included in the frontend build. The admin can sign in after the organization bootstrap. Vercel Daemons currently run only for production deployments, so resume parsing will not run in Preview deployments. For the app's 10 MiB resume upload limit, Vercel's 20 MiB request body beta requires `VERCEL_SUPPORT_LARGE_REQUEST_BODY=1` and the Performance 4 GB function setting (Pro/Enterprise); without that opt-in, reduce the app upload limit or use direct-to-object-storage uploads.
 
 This repository can prepare the deployment, but it cannot create the Vercel project, provision external services, set account-level environment variables, or deploy without access to your Vercel account and provider credentials.
 

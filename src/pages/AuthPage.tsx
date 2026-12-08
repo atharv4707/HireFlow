@@ -4,6 +4,7 @@ import { useRole } from '../app/RoleContext'
 import { authService } from '../services/authService'
 import { apiErrorMessage } from '../services/apiClient'
 import type { AuthResponse } from '../types/ats'
+import { publicOrganizationSlug } from '../config'
 
 type AuthMode = 'login' | 'signup' | 'forgot' | 'reset' | 'verify'
 
@@ -62,11 +63,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
   }
 
   const registerFromCareersPortal = async () => {
-    const publicSlug = import.meta.env.VITE_PUBLIC_ORGANIZATION_SLUG?.trim()
-    if (!publicSlug) {
-      throw new Error('Candidate registration is unavailable: configure VITE_PUBLIC_ORGANIZATION_SLUG.')
-    }
-    return authService.registerCandidate(publicSlug, {
+    return authService.registerCandidate(publicOrganizationSlug, {
       full_name: fullName,
       email,
       password,

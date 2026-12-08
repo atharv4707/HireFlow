@@ -1,4 +1,5 @@
 import { apiClient, apiErrorMessage } from './apiClient'
+import { publicOrganizationSlug } from '../config'
 import type {
   ApiApplication,
   ApiJob,
@@ -522,10 +523,7 @@ export const atsService = {
   },
 
   async getPublicJobs(params: { search?: string; location?: string } = {}) {
-    const publicSlug = import.meta.env.VITE_PUBLIC_ORGANIZATION_SLUG?.trim()
-    const path = publicSlug
-      ? `/public/organizations/${encodeURIComponent(publicSlug)}/jobs`
-      : '/public/jobs'
+    const path = `/public/organizations/${encodeURIComponent(publicOrganizationSlug)}/jobs`
     const { data } = await apiClient.get<PaginatedResponse<ApiJob>>(path, {
       params: queryString({ page: 1, page_size: 100, ...params }),
     })
@@ -533,10 +531,7 @@ export const atsService = {
   },
 
   async getPublicJob(jobId: string): Promise<ApiJobDetail> {
-    const publicSlug = import.meta.env.VITE_PUBLIC_ORGANIZATION_SLUG?.trim()
-    const path = publicSlug
-      ? `/public/organizations/${encodeURIComponent(publicSlug)}/jobs/${encodeURIComponent(jobId)}`
-      : `/public/jobs/${encodeURIComponent(jobId)}`
+    const path = `/public/organizations/${encodeURIComponent(publicOrganizationSlug)}/jobs/${encodeURIComponent(jobId)}`
     const { data } = await apiClient.get<ApiJobDetail>(path)
     return data
   },

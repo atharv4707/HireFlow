@@ -1,4 +1,5 @@
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
+import { SpeedInsights } from '@vercel/speed-insights/react'
 import { ProtectedAppLayout } from './components/ProtectedAppLayout'
 import { AuthPage } from './pages/AuthPage'
 import { DashboardPage, AnalyticsPage, NotificationsPage } from './pages/RecruiterPages'
@@ -44,46 +45,49 @@ function HomeRoute() {
 
 export default function App() {
   return (
-    <Routes>
-      <Route path="/login" element={<AuthPage mode="login" />} />
-      <Route path="/signup" element={<AuthPage mode="signup" />} />
-      <Route path="/forgot-password" element={<AuthPage mode="forgot" />} />
-      <Route path="/reset-password" element={<AuthPage mode="reset" />} />
-      <Route path="/verify-email" element={<AuthPage mode="verify" />} />
-      <Route element={<ProtectedAppLayout />}>
-        <Route path="/notifications" element={<NotificationsPage />} />
-        <Route element={<RoleGuard roles={['admin', 'recruiter', 'interviewer']} />}>
-          <Route path="/recruiter/dashboard" element={<DashboardPage />} />
-          <Route path="/recruiter/jobs" element={<RoleGuard roles={['admin', 'recruiter']}><JobsPage /></RoleGuard>} />
-          <Route path="/recruiter/jobs/new" element={<RoleGuard roles={['admin', 'recruiter']}><JobDetailPage create /></RoleGuard>} />
-          <Route path="/recruiter/jobs/:jobId" element={<RoleGuard roles={['admin', 'recruiter']}><JobDetailPage /></RoleGuard>} />
-          <Route path="/recruiter/candidates" element={<RoleGuard roles={['admin', 'recruiter']}><CandidatesPage /></RoleGuard>} />
-          <Route path="/recruiter/candidates/:candidateId" element={<RoleGuard roles={['admin', 'recruiter']}><CandidateDetailPage /></RoleGuard>} />
-          <Route path="/recruiter/pipeline" element={<PipelinePage />} />
-          <Route path="/recruiter/resumes" element={<RoleGuard roles={['admin', 'recruiter']}><ResumesPage /></RoleGuard>} />
-          <Route path="/recruiter/interviews" element={<InterviewsPage />} />
-          <Route path="/recruiter/analytics" element={<RoleGuard roles={['admin', 'recruiter']}><AnalyticsPage /></RoleGuard>} />
-          <Route path="/recruiter/notifications" element={<RoleGuard roles={['admin', 'recruiter']}><NotificationsPage /></RoleGuard>} />
-          <Route path="/recruiter/settings" element={<RoleGuard roles={['recruiter']}><SettingsPage /></RoleGuard>} />
+    <>
+      <Routes>
+        <Route path="/login" element={<AuthPage mode="login" />} />
+        <Route path="/signup" element={<AuthPage mode="signup" />} />
+        <Route path="/forgot-password" element={<AuthPage mode="forgot" />} />
+        <Route path="/reset-password" element={<AuthPage mode="reset" />} />
+        <Route path="/verify-email" element={<AuthPage mode="verify" />} />
+        <Route element={<ProtectedAppLayout />}>
+          <Route path="/notifications" element={<NotificationsPage />} />
+          <Route element={<RoleGuard roles={['admin', 'recruiter', 'interviewer']} />}>
+            <Route path="/recruiter/dashboard" element={<DashboardPage />} />
+            <Route path="/recruiter/jobs" element={<RoleGuard roles={['admin', 'recruiter']}><JobsPage /></RoleGuard>} />
+            <Route path="/recruiter/jobs/new" element={<RoleGuard roles={['admin', 'recruiter']}><JobDetailPage create /></RoleGuard>} />
+            <Route path="/recruiter/jobs/:jobId" element={<RoleGuard roles={['admin', 'recruiter']}><JobDetailPage /></RoleGuard>} />
+            <Route path="/recruiter/candidates" element={<RoleGuard roles={['admin', 'recruiter']}><CandidatesPage /></RoleGuard>} />
+            <Route path="/recruiter/candidates/:candidateId" element={<RoleGuard roles={['admin', 'recruiter']}><CandidateDetailPage /></RoleGuard>} />
+            <Route path="/recruiter/pipeline" element={<PipelinePage />} />
+            <Route path="/recruiter/resumes" element={<RoleGuard roles={['admin', 'recruiter']}><ResumesPage /></RoleGuard>} />
+            <Route path="/recruiter/interviews" element={<InterviewsPage />} />
+            <Route path="/recruiter/analytics" element={<RoleGuard roles={['admin', 'recruiter']}><AnalyticsPage /></RoleGuard>} />
+            <Route path="/recruiter/notifications" element={<RoleGuard roles={['admin', 'recruiter']}><NotificationsPage /></RoleGuard>} />
+            <Route path="/recruiter/settings" element={<RoleGuard roles={['recruiter']}><SettingsPage /></RoleGuard>} />
+          </Route>
+          <Route element={<RoleGuard roles={['candidate']} />}>
+            <Route path="/candidate/dashboard" element={<CandidatePortalPage />} />
+            <Route path="/candidate/applications" element={<CandidatePortalPage section="applications" />} />
+            <Route path="/candidate/profile" element={<CandidatePortalPage section="profile" />} />
+            <Route path="/candidate/interviews" element={<CandidatePortalPage section="interviews" />} />
+          </Route>
+          <Route element={<RoleGuard roles={['admin']} />}>
+            <Route path="/admin/dashboard" element={<DashboardPage />} />
+            <Route path="/admin/users" element={<SettingsPage section="users" />} />
+            <Route path="/admin/company-settings" element={<SettingsPage section="company" />} />
+          </Route>
         </Route>
-        <Route element={<RoleGuard roles={['candidate']} />}>
-          <Route path="/candidate/dashboard" element={<CandidatePortalPage />} />
-          <Route path="/candidate/applications" element={<CandidatePortalPage section="applications" />} />
-          <Route path="/candidate/profile" element={<CandidatePortalPage section="profile" />} />
-          <Route path="/candidate/interviews" element={<CandidatePortalPage section="interviews" />} />
-        </Route>
-        <Route element={<RoleGuard roles={['admin']} />}>
-          <Route path="/admin/dashboard" element={<DashboardPage />} />
-          <Route path="/admin/users" element={<SettingsPage section="users" />} />
-          <Route path="/admin/company-settings" element={<SettingsPage section="company" />} />
-        </Route>
-      </Route>
-      <Route path="/careers" element={<CareersPage />} />
-      <Route path="/careers/jobs" element={<CareersPage />} />
-      <Route path="/careers/jobs/:jobId" element={<CareersPage detail />} />
-      <Route path="/careers/apply/:jobId" element={<JobApplicationPage />} />
-      <Route path="/" element={<HomeRoute />} />
-      <Route path="*" element={<HomeRoute />} />
-    </Routes>
+        <Route path="/careers" element={<CareersPage />} />
+        <Route path="/careers/jobs" element={<CareersPage />} />
+        <Route path="/careers/jobs/:jobId" element={<CareersPage detail />} />
+        <Route path="/careers/apply/:jobId" element={<JobApplicationPage />} />
+        <Route path="/" element={<HomeRoute />} />
+        <Route path="*" element={<HomeRoute />} />
+      </Routes>
+      <SpeedInsights />
+    </>
   )
 }

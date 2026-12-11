@@ -1,12 +1,15 @@
 from fastapi import HTTPException, status
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.security import hash_password
 from app.models.organization import Organization
-from app.models.user import User, UserRole
+from app.models.user import User, UserRole, UserStatus
 from app.schemas.organization import (
     OrganizationRead,
     OrganizationUpdate,
+    OrganizationUserCreate,
     OrganizationUserRead,
 )
 
@@ -68,3 +71,31 @@ def list_organization_users(db: Session, user: User) -> list[OrganizationUserRea
         .order_by(User.role, User.full_name, User.email)
     ).all()
     return [OrganizationUserRead.model_validate(row) for row in rows]
+
+
+def create_organization_user(
+    db: Session,
+    actor: User,
+    request: OrganizationUserCreate,
+) -> OrganizationUserRead:
+    organization = _organization(db, actor)
+    email = str(request.email).casefold()
+    if db.scalar(select(User.id).where(User.email == email)) is not None:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="An account with this email already exists")
+
+    member = User(
+        organization_id=organization.id,
+        email=email,
+        full_name=request.full_name,
+        password_hash=hash_password(request.password),
+        role=request.role,
+        status=UserStatus.ACTIVE,
+    )
+    db.add(member)
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="An account with this email already exists") from exc
+    db.refresh(member)
+    return OrganizationUserRead.model_validate(member)

@@ -5,6 +5,7 @@ import { useRole } from '../app/RoleContext'
 import { EmptyState, ErrorState, LoadingState } from '../components/AsyncStates'
 import { apiErrorMessage } from '../services/apiClient'
 import { atsService } from '../services/atsService'
+import type { StaffRole } from '../types/ats'
 
 export function SettingsPage({ section = 'general' }: { section?: string }) {
   const { user, role } = useRole()
@@ -28,6 +29,7 @@ export function SettingsPage({ section = 'general' }: { section?: string }) {
     enabled: isUsers,
   })
   const [saveError, setSaveError] = useState('')
+  const [memberError, setMemberError] = useState('')
   const updateMutation = useMutation({
     mutationFn: atsService.updateOrganization,
     onSuccess: async () => {
@@ -35,6 +37,16 @@ export function SettingsPage({ section = 'general' }: { section?: string }) {
       await queryClient.invalidateQueries({ queryKey: ['organization'] })
     },
     onError: mutationError => setSaveError(apiErrorMessage(mutationError, 'Company settings could not be saved.')),
+  })
+  const createMemberMutation = useMutation({
+    mutationFn: atsService.createOrganizationUser,
+    onSuccess: async () => {
+      setMemberError('')
+      await queryClient.invalidateQueries({ queryKey: ['organization-users'] })
+      const form = document.getElementById('create-team-member') as HTMLFormElement | null
+      form?.reset()
+    },
+    onError: mutationError => setMemberError(apiErrorMessage(mutationError, 'The account could not be created.')),
   })
   const submitOrganization = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -45,6 +57,16 @@ export function SettingsPage({ section = 'general' }: { section?: string }) {
       industry: String(values.get('industry') ?? '').trim() || null,
       size: String(values.get('size') ?? '').trim() || null,
       address: String(values.get('address') ?? '').trim() || null,
+    })
+  }
+  const submitTeamMember = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const values = new FormData(event.currentTarget)
+    createMemberMutation.mutate({
+      full_name: String(values.get('full_name') ?? '').trim(),
+      email: String(values.get('email') ?? '').trim(),
+      password: String(values.get('password') ?? ''),
+      role: String(values.get('role') ?? 'recruiter') as StaffRole,
     })
   }
 
@@ -84,12 +106,25 @@ export function SettingsPage({ section = 'general' }: { section?: string }) {
     {isUsers && usersQuery.isError && <ErrorState description="Organization users could not be loaded." onRetry={() => usersQuery.refetch()} />}
     {isUsers && usersQuery.data && <section className="panel">
       <div className="panel-header"><div><h2>Organization team</h2><p>Recruiters, administrators, and interviewers in this workspace.</p></div><Users size={18} /></div>
+      {role === 'admin' && <form id="create-team-member" className="form-panel" onSubmit={submitTeamMember}>
+        <h3>Add a staff account</h3>
+        <p className="muted">Create a company account for a recruiter, interviewer, or another admin. Share the password with them securely.</p>
+        <div className="form-grid">
+          <label>Full name<input name="full_name" autoComplete="name" required minLength={2} maxLength={255} /></label>
+          <label>Email address<input name="email" autoComplete="email" required type="email" maxLength={255} /></label>
+          <label>Role<select name="role" defaultValue="recruiter"><option value="recruiter">Recruiter</option><option value="interviewer">Interviewer</option><option value="admin">Admin</option></select></label>
+          <label>Temporary password<input name="password" autoComplete="new-password" required type="password" minLength={8} maxLength={128} /></label>
+        </div>
+        {memberError && <div className="inline-error" role="alert">{memberError}</div>}
+        {createMemberMutation.isSuccess && <div className="inline-success" role="status">Staff account created.</div>}
+        <button className="primary-button" type="submit" disabled={createMemberMutation.isPending}>{createMemberMutation.isPending ? 'Creating…' : 'Create staff account'}</button>
+      </form>}
       {usersQuery.data.length === 0
         ? <EmptyState title="No team members found" description="Organization users will appear here when provisioned." />
         : <div className="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th></tr></thead><tbody>
           {usersQuery.data.map(member => <tr key={member.id}><td>{member.full_name}</td><td>{member.email}</td><td>{member.role}</td><td>{member.status}</td></tr>)}
         </tbody></table></div>}
-      <p className="muted">Invitations, role changes, and email delivery are not configured, so this page is read-only.</p>
+      {role !== 'admin' && <p className="muted">Ask an Admin to create or change staff accounts. Public sign-up is for candidates.</p>}
     </section>}
     {(isUsers || isCompany) && <div className="capability-icons" aria-hidden="true"><Users size={18} /><Building2 size={18} /></div>}
   </>

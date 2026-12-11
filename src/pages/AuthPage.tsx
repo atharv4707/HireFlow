@@ -89,7 +89,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
             {mode === 'login'
               ? 'Sign in to continue to your workspace.'
               : mode === 'signup'
-                ? 'Register from your organization’s careers portal.'
+                ? 'Create a candidate account to apply for jobs. Company staff accounts are created by an Admin.'
                 : 'This account service is not configured yet.'}
           </p>
           {unsupportedMode ? (

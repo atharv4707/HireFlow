@@ -15,6 +15,7 @@ import type {
   OrganizationProfile,
   OrganizationUser,
   PaginatedResponse,
+  StaffRole,
   UiJob,
   UiPipelineApplication,
 } from '../types/ats'
@@ -503,6 +504,16 @@ export const atsService = {
 
   async getOrganizationUsers(): Promise<OrganizationUser[]> {
     const { data } = await apiClient.get<OrganizationUser[]>('/organization/users')
+    return data
+  },
+
+  async createOrganizationUser(payload: {
+    full_name: string
+    email: string
+    password: string
+    role: StaffRole
+  }): Promise<OrganizationUser> {
+    const { data } = await apiClient.post<OrganizationUser>('/organization/users', payload)
     return data
   },
 

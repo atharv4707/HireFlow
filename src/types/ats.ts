@@ -209,6 +209,8 @@ export interface OrganizationUser {
   created_at: string
 }
 
+export type StaffRole = Extract<UserRole, 'admin' | 'recruiter' | 'interviewer'>
+
 export interface ApiNotification {
   id: string
   notification_type: string

@@ -7,10 +7,12 @@ from app.models.user import User, UserRole
 from app.schemas.organization import (
     OrganizationRead,
     OrganizationUpdate,
+    OrganizationUserCreate,
     OrganizationUserRead,
 )
 from app.services.organization import (
     get_organization,
+    create_organization_user,
     list_organization_users,
     update_organization,
 )
@@ -50,3 +52,16 @@ def get_organization_users(
     db: Session = Depends(get_db),
 ):
     return list_organization_users(db, current_user)
+
+
+@router.post(
+    "/users",
+    response_model=OrganizationUserRead,
+    status_code=201,
+)
+def post_organization_user(
+    request: OrganizationUserCreate,
+    current_user: User = Depends(require_roles(UserRole.ADMIN)),
+    db: Session = Depends(get_db),
+):
+    return create_organization_user(db, current_user, request)

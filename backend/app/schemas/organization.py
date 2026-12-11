@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import AnyHttpUrl, EmailStr, Field, model_validator
+from pydantic import AnyHttpUrl, EmailStr, Field, field_validator, model_validator
 
 from app.models.user import UserRole, UserStatus
 from app.schemas.common import APIModel
@@ -40,3 +40,25 @@ class OrganizationUserRead(APIModel):
     role: UserRole
     status: UserStatus
     created_at: datetime
+
+
+class OrganizationUserCreate(APIModel):
+    full_name: str = Field(min_length=2, max_length=255)
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=128)
+    role: UserRole
+
+    @field_validator("full_name")
+    @classmethod
+    def clean_full_name(cls, value: str) -> str:
+        value = value.strip()
+        if len(value) < 2:
+            raise ValueError("Full name must contain at least two non-whitespace characters")
+        return value
+
+    @field_validator("role")
+    @classmethod
+    def staff_role_only(cls, value: UserRole) -> UserRole:
+        if value not in (UserRole.ADMIN, UserRole.RECRUITER, UserRole.INTERVIEWER):
+            raise ValueError("Only Admin, Recruiter, or Interviewer accounts can be provisioned here")
+        return value
